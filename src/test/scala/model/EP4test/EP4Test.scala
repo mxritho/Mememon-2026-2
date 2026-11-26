@@ -69,7 +69,7 @@ class EP4Test extends munit.FunSuite {
     val dagger = new Dagger("Bloody Dagger", 17, 9, thief)
     val equipInvalid = new EquipWeapon(List(bow), bow)
     val equipValid = new EquipWeapon(List(dagger), dagger)
-    intercept[RequerimentNotMeetException] {
+    intercept[RequirementNotMetException] {
       thief.receiveEquipWeapon(equipInvalid, thief)
     }
     thief.receiveEquipWeapon(equipValid, thief)

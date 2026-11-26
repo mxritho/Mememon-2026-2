@@ -1,6 +1,6 @@
 package cl.uchile.dcc.model.entities
 
-import cl.uchile.dcc.model.exceptions.RequerimentNotMeetException
+import cl.uchile.dcc.model.exceptions.RequirementNotMetException
 
 /**
  * Represents a playable magic character that can cast spells using mana.
@@ -12,7 +12,7 @@ abstract class MagicCharacter(name: String, hp: Int, defense: Int, weight: Int, 
 
   override def checkMagicRequeriments(manaCost: Int): Unit = {
     if (manaPoints < manaCost)
-      throw new RequerimentNotMeetException(s"$name does not have enough mana to cast spells")
+      throw new RequirementNotMetException(s"$name does not have enough mana to cast spells")
     if (weaponSlot.isEmpty || !weaponSlot.get.isMagical)
-      throw new RequerimentNotMeetException(s"$name needs to equip a magic weapon to cast spells")
+      throw new RequirementNotMetException(s"$name needs to equip a magic weapon to cast spells")
   }

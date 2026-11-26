@@ -1,6 +1,6 @@
 package cl.uchile.dcc.model.entities
 import cl.uchile.dcc.model.actions.{ActionTrait, Attack, Meteor, Source, Target, Thunder}
-import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequerimentNotMeetException}
+import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.model.map.Panel
 
 /**
@@ -22,7 +22,7 @@ abstract class AbstractUnit(val name: String, protected var _hp: Int, val weight
 
   override def executeAction(action: ActionTrait, target: Target): Unit = {
     if (this.hp <= 0) then
-      throw new RequerimentNotMeetException(s"The unit $name is defeated and cannot perform actions")
+      throw new RequirementNotMetException(s"The unit $name is defeated and cannot perform actions")
     action.doAction(this, target)
   }
 
@@ -38,7 +38,7 @@ abstract class AbstractUnit(val name: String, protected var _hp: Int, val weight
   override def checkAttackRequeriments(): Unit = {}
 
   override def checkMagicRequeriments(manaCost: Int): Unit =
-    throw new RequerimentNotMeetException(s"$name cannot cast spells")
+    throw new RequirementNotMetException(s"$name cannot cast spells")
 
   override def executeMove(targetPanel: Panel, currentPanel: Panel): Unit =
     currentPanel.removeUnit(this)

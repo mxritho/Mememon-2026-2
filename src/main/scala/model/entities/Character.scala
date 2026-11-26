@@ -2,7 +2,7 @@ package cl.uchile.dcc.model.entities
 
 import cl.uchile.dcc.model.actions.{ActionTrait, EquipWeapon, Source, Healing, Purification}
 import cl.uchile.dcc.model.items.{Potion, Weapon}
-import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequerimentNotMeetException}
+import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 
 /**
  * Represents a playable character in the game.
@@ -40,7 +40,7 @@ abstract class Character(name: String, _hp: Int, private var _defense: Int, weig
     if (weaponSlot.isDefined) weaponSlot.get.attackPoints else 0
 
   override def checkAttackRequeriments(): Unit =
-    if (weaponSlot.isEmpty) then throw new RequerimentNotMeetException(s"$name cannot attack without an equipped weapon")
+    if (weaponSlot.isEmpty) then throw new RequirementNotMetException(s"$name cannot attack without an equipped weapon")
 
   override def receivePurification(action: Purification, source: Source): Unit = {
     if (this.hp <= 0)

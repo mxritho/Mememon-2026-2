@@ -2,7 +2,7 @@ package cl.uchile.dcc.controller
 
 import cl.uchile.dcc.model.entities.Units
 import cl.uchile.dcc.model.actions.{ActionTrait, Target}
-import cl.uchile.dcc.model.exceptions.{InvalidMovementException, InvalidTargetException, RequerimentNotMeetException}
+import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.turnScheduler.TurnScheduler
 
 /**
@@ -67,9 +67,9 @@ class GameController {
         turnScheduler.resetActionBar(sourceUnit)
       }
       catch {
-        case e: RequerimentNotMeetException =>
+        case e: RequirementNotMetException =>
           println(s"Action failed: ${e.getMessage}")
-        case e: InvalidMovementException =>
+        case e: InvalidTargetException =>
           println(s"Invalid movement: ${e.getMessage}")
         case e: InvalidTargetException =>
           println(s"Invalid target: ${e.getMessage}")
