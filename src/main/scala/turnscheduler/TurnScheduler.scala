@@ -1,4 +1,4 @@
-package cl.uchile.dcc.turnScheduler
+package cl.uchile.dcc.turnscheduler
 import cl.uchile.dcc.model.entities.Units
 
 /**
@@ -75,20 +75,8 @@ class TurnScheduler:
    *
    * @return A sorted list of ready units.
    */
-  def readyInOrder(): List[Units] = {
-    var readyList: List[Units] = List()
-    for (unit <- unitProgress.keys) {
-      if (isActionBarCompleted(unit)) {
-        readyList = readyList :+ unit
-      }
-    }
-    val sortedList = readyList.sortBy { unit =>
-      val currentBar = unitProgress(unit)
-      val actionBar = unit.actionBar
-      currentBar - actionBar
-    }(Ordering[Double].reverse)
-    sortedList
-  }
+  def readyInOrder(): List[Units] = 
+    unitProgress.keys.filter(isActionBarCompleted).toList.sortBy(unit => unitProgress(unit) - unit.actionBar)(using Ordering[Double].reverse)
 
   /**
    * Gets the next unit that should take a turn in combat.

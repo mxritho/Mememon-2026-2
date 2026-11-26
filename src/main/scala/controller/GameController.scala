@@ -3,7 +3,7 @@ package cl.uchile.dcc.controller
 import cl.uchile.dcc.model.entities.Units
 import cl.uchile.dcc.model.actions.{ActionTrait, Target}
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
-import cl.uchile.dcc.turnScheduler.TurnScheduler
+import cl.uchile.dcc.turnscheduler.TurnScheduler
 
 /**
  * Controller responsible for managing the flow of the game, including units and turns.

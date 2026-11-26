@@ -1,8 +1,7 @@
-package cl.uchile.dcc
-package model.turnScheduler
+package cl.uchile.dcc.turnscheduler
 
-import model.entities.{Enemy, Knight}
-import cl.uchile.dcc.turnScheduler.TurnScheduler
+import cl.uchile.dcc.model.entities.{Enemy, Knight}
+import cl.uchile.dcc.turnscheduler.TurnScheduler
 
 class TurnSchedulerTest extends munit.FunSuite:
   var scheduler: TurnScheduler = null
