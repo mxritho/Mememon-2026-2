@@ -29,7 +29,7 @@ class RestrictionsTest extends munit.FunSuite:
     p0.addUnit(k)
     val ctrl = new GameController()
     ctrl.addUnitToGame(k)
-
+    
     knight = Some(k)
     deadKnight = Some(dk)
     thief = Some(t)
@@ -42,50 +42,33 @@ class RestrictionsTest extends munit.FunSuite:
   test("A unit can only move to an adjacent panel"):
     val k = knight.get
     val moveAction = new Move(originPanel.get)
-    intercept[InvalidMovementException] {
-      k.executeAction(moveAction, distantPanel.get)
-    }
+    intercept[InvalidMovementException] {k.executeAction(moveAction, distantPanel.get)}
     k.executeAction(moveAction, adjacentPanel.get)
     assert(!originPanel.get.units.contains(k))
     assert(adjacentPanel.get.units.contains(k))
 
   test("Invalid targets should not receive Healing or Purification"):
-    intercept[InvalidTargetException] {
-      knight.get.receivePurification(new Purification(), enemy.get)
-    }
-    intercept[InvalidTargetException] {
-      enemy.get.receiveHealing(new Healing(), knight.get)
-    }
-    intercept[InvalidTargetException] {
-      originPanel.get.receiveHealing(new Healing(), knight.get)
-    }
-    intercept[InvalidTargetException] {
-      originPanel.get.receivePurification(new Purification(), knight.get)
-    }
+    intercept[InvalidTargetException] {knight.get.receivePurification(new Purification(), enemy.get)}
+    intercept[InvalidTargetException] {enemy.get.receiveHealing(new Healing(), knight.get)}
+    intercept[InvalidTargetException] {originPanel.get.receiveHealing(new Healing(), knight.get)}
+    intercept[InvalidTargetException] {originPanel.get.receivePurification(new Purification(), knight.get)}
 
-  test("Characters can only equip allowed weapons"):
-    val t = thief.get
-    val bow = new Bow("Longbow", 23, 14, t)
-    val dagger = new Dagger("Bloody Dagger", 17, 9, t)
-    val equipInvalid = new EquipWeapon(List(bow), bow)
-    val equipValid = new EquipWeapon(List(dagger), dagger)
-    intercept[RequirementNotMetException] {
-      t.receiveEquipWeapon(equipInvalid, t)
-    }
-    t.receiveEquipWeapon(equipValid, t)
-    assertEquals(t.weaponSlot, Some(dagger))
+    test("Characters can only equip allowed weapons"):
+      val t = thief.get
+      val bow = new Bow("Longbow", 23, 14, t)
+      val dagger = new Dagger("Bloody Dagger", 17, 9, t)
+      val equipAction = new EquipWeapon(List(bow, dagger))
+
+      intercept[RequirementNotMetException] {t.executeAction(equipAction, bow)}
+      t.executeAction(equipAction, dagger)
+      assertEquals(t.weaponSlot, Some(dagger))
+
 
   test("A defeated unit cannot receive spells"):
     val deadEnemy = new Enemy("Dead Goblin", 0, 16, 12, 19)
-    intercept[InvalidTargetException] {
-      deadKnight.get.receiveHealing(new Healing(), knight.get)
-    }
-    intercept[InvalidTargetException] {
-      deadKnight.get.receiveThunder(new Thunder(), deadEnemy)
-    }
-    intercept[InvalidTargetException] {
-      deadEnemy.receivePurification(new Purification(), knight.get)
-    }
+    intercept[InvalidTargetException] {deadKnight.get.receiveHealing(new Healing(), knight.get)}
+    intercept[InvalidTargetException] {deadKnight.get.receiveThunder(new Thunder(), deadEnemy)}
+    intercept[InvalidTargetException] {deadEnemy.receivePurification(new Purification(), knight.get)}
 
   test("Executing an invalid action in GameController should be caught without crashing"):
     val ctrl = controller.get

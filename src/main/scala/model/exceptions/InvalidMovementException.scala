@@ -1,5 +1,4 @@
-package cl.uchile.dcc
-package model.exceptions
+package cl.uchile.dcc.model.exceptions
 
 /**
  * Exception thrown when a unit attempts an invalid movement on the map.

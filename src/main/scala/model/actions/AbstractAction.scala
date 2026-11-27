@@ -6,6 +6,5 @@ package cl.uchile.dcc.model.actions
  * @param name The name of the action.
  */
 abstract class AbstractAction(override val name: String) extends Action:
-
   /** @return The name of the action as its string representation. */
   override def toString: String = name

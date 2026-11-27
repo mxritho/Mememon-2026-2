@@ -1,7 +1,10 @@
 package cl.uchile.dcc.model.entities
 
-class EntitiesTest extends munit.FunSuite:
+import cl.uchile.dcc.model.actions.{Attack, EquipWeapon}
+import cl.uchile.dcc.model.exceptions.RequirementNotMetException
+import cl.uchile.dcc.model.items.{Bow, Dagger, Staff, Sword, Wand}
 
+class EntitiesTest extends munit.FunSuite:
   test("Common characters should initialize correctly with their base attributes"):
     val knight = new Knight("Arthur", 100, 15, 50)
     val archer = new Archer("Robin", 85, 12, 40)
@@ -51,3 +54,40 @@ class EntitiesTest extends munit.FunSuite:
     assertEquals(enemy.actionBar, 20.0)
     assert(enemy.findAction("Attack").isDefined)
     assertEquals(enemy.findAction("Unknown"), None)
+
+  test("An Enemy should reject equipping any weapon"):
+    val enemy = new Enemy("Goblin", 40, 20, 10, 20)
+    val knight = new Knight("Arthur", 100, 15, 50)
+    val sword = new Sword("Iron Sword", 15, 10, knight)
+    val dagger = new Dagger("Iron Dagger", 10, 5, knight)
+    val bow = new Bow("Short Bow", 12, 7, knight)
+    val wand = new Wand("Wand", 5, 3, knight, 20)
+    val staff = new Staff("Staff", 8, 6, knight, 30)
+
+    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(sword)), sword)}
+    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(dagger)), dagger)}
+    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(bow)), bow)}
+    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(wand)), wand)}
+    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(staff)), staff)}
+
+  test("Physical attacks should apply damage minus defense and require an equipped weapon"):
+    val knight = new Knight("Arthur", 100, 15, 50)
+    val enemy = new Enemy("Orc", 50, 25, 10, 30)
+    val sword = new Sword("Excalibur", 35, 12, knight)
+    val attack = new Attack()
+
+    intercept[RequirementNotMetException] {knight.executeAction(attack, enemy)}
+
+    knight.executeAction(new EquipWeapon(List(sword)), sword)
+    assertEquals(knight.actionBar, 56.0)
+
+    knight.executeAction(attack, enemy)
+    assertEquals(enemy.hp, 25)
+
+    enemy.executeAction(attack, knight)
+    assertEquals(knight.hp, 90)
+
+    knight.unequipWeapon()
+    assertEquals(knight.weaponSlot, None)
+    assertEquals(knight.actionBar, 50.0)
+    assertEquals(knight.getAttackDamage, 0)

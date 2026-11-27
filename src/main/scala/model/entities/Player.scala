@@ -1,5 +1,4 @@
-package cl.uchile.dcc
-package model.entities
+package cl.uchile.dcc.model.entities
 
 /**
  * Represents a player that controls a team of combat units.

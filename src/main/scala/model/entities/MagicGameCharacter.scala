@@ -1,5 +1,4 @@
-package cl.uchile.dcc
-package model.entities
+package cl.uchile.dcc.model.entities
 
 /**
  * Contract for playable magic characters that possess mana and can cast spells.

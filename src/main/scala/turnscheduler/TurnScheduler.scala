@@ -1,7 +1,6 @@
-package cl.uchile.dcc
-package turnscheduler
+package cl.uchile.dcc.turnscheduler
 
-import model.entities.GameUnit
+import cl.uchile.dcc.model.entities.GameUnit
 
 /**
  * Manages the turn order of combat units using an action bar system

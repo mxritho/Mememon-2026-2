@@ -1,5 +1,4 @@
-package cl.uchile.dcc
-package model.exceptions
+package cl.uchile.dcc.model.exceptions
 
 /**
  * Exception thrown when an invalid action is attempted.

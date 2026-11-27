@@ -1,7 +1,8 @@
 package cl.uchile.dcc.model.items
-import cl.uchile.dcc.model.entities.GameCharacter
+
 /**
- * Base class for magical weapons providing additional magic power for casting spells.
+ * Contract for magical weapons that provide magic attack power for casting spells.
  */
-abstract class MagicWeapon(name: String, attackPoints: Int, weight: Int, owner: GameCharacter, val manaPower: Int) extends Weapon(name, attackPoints, weight, owner):
-  override def isMagical: Boolean = true
+trait MagicWeapon extends Weapon:
+  /** The magic attack power of the weapon. */
+  val manaPower: Int

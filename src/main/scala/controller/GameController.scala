@@ -10,7 +10,7 @@ import cl.uchile.dcc.turnscheduler.TurnScheduler
  */
 class GameController:
   private val turnScheduler = new TurnScheduler()
-
+  
   /**
    * Adds a unit to the game and registers it in the turn scheduler.
    *
@@ -41,8 +41,7 @@ class GameController:
    * @return Some(unit) for the next unit to act, or None if no units are registered.
    */
   def decideNextTurn(): Option[GameUnit] =
-    if (turnScheduler.calculateMaxActionBar().isEmpty)
-      None
+    if (turnScheduler.calculateMaxActionBar().isEmpty) None
     else
       while (getCurrentUnit.isEmpty)
         turnScheduler.increaseAllActionBars(1.0)

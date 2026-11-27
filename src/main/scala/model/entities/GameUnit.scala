@@ -1,7 +1,6 @@
-package cl.uchile.dcc
-package model.entities
+package cl.uchile.dcc.model.entities
 
-import model.actions.{Source, Target}
+import cl.uchile.dcc.model.actions.{Source, Target}
 
 /**
  * Base contract for all combat units (characters and enemies) in the game.
