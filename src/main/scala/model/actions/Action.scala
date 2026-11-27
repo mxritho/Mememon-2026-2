@@ -1,9 +1,16 @@
 package cl.uchile.dcc.model.actions
 
 /**
- * Base abstract class for all actions that can be performed during a unit's turn.
- *
- * @param name The name of the action.
+ * Base contract for all actions that a unit can perform during its turn.
  */
-abstract class Action(val name: String) extends ActionTrait:
-  override def doAction(source: Source, target: Target): Unit
+trait Action:
+  /** The name identifying this action. */
+  val name: String
+
+  /**
+   * Executes this action from a source against a target.
+   *
+   * @param source The unit performing the action.
+   * @param target The target receiving the action.
+   */
+  def doAction(source: Source, target: Target): Unit

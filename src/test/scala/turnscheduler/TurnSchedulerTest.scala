@@ -1,68 +1,87 @@
 package cl.uchile.dcc.turnscheduler
 
 import cl.uchile.dcc.model.entities.{Enemy, Knight}
-import cl.uchile.dcc.turnscheduler.TurnScheduler
 
 class TurnSchedulerTest extends munit.FunSuite:
-  var scheduler: TurnScheduler = null
-  var knight: Knight = null
-  var globin: Enemy = null
+  private var scheduler: Option[TurnScheduler] = None
+  private var knight: Option[Knight] = None
+  private var goblin: Option[Enemy] = None
 
-  override def beforeEach(context: BeforeEach): Unit = {
-    scheduler = new TurnScheduler()
-    knight = new Knight("Rodrigo", 75, 50, 90)
-    globin = new Enemy("Globin", 30, 20, 15, 30)
-  }
+  override def beforeEach(context: BeforeEach): Unit =
+    scheduler = Some(new TurnScheduler())
+    knight = Some(new Knight("Rodrigo", 75, 50, 90))
+    goblin = Some(new Enemy("Goblin", 30, 20, 15, 30))
 
-  test("addUnit should add units to the turn scheduler"):
-    scheduler.addUnit(knight)
-    val currentUnits = scheduler.calculateMaxActionBar()
-    assert(currentUnits.contains(knight))
-    assertEquals(currentUnits.size, 1)
-    scheduler.addUnit(globin)
-    val newCurrentUnits = scheduler.calculateMaxActionBar()
-    assertEquals(newCurrentUnits.size,2)
+  test("addUnit should add units to the turn scheduler without duplicates"):
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    sch.addUnit(k)
+    sch.addUnit(k)
+    assert(sch.calculateMaxActionBar().contains(k))
+    assertEquals(sch.calculateMaxActionBar().size, 1)
+    sch.addUnit(g)
+    assertEquals(sch.calculateMaxActionBar().size, 2)
 
   test("removeUnit should remove units from the turn scheduler"):
-    scheduler.addUnit(knight)
-    scheduler.addUnit(globin)
-    scheduler.removeUnit(globin)
-    val currentUnits = scheduler.calculateMaxActionBar()
-    assertEquals(currentUnits.size,1)
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    sch.addUnit(k)
+    sch.addUnit(g)
+    sch.removeUnit(g)
+    assertEquals(sch.calculateMaxActionBar().size, 1)
 
-  test("calculateMaxActionBar should return the correct stat for max bar"):
-    scheduler.addUnit(knight)
-    scheduler.addUnit(globin)
-    val newCurrentUnits = scheduler.calculateMaxActionBar()
-    assertEquals(newCurrentUnits(knight), 90.0)
-    assertEquals(newCurrentUnits(globin), 30.0)
+  test("calculateMaxActionBar should return the correct max bar per unit"):
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    sch.addUnit(k)
+    sch.addUnit(g)
+    val bars = sch.calculateMaxActionBar()
+    assertEquals(bars(k), 90.0)
+    assertEquals(bars(g), 30.0)
 
-  test("resetActionBar should set the unit action bar to zero"):
-    scheduler.addUnit(knight)
-    scheduler.increaseAllActionBars(90)
-    assert(scheduler.isActionBarCompleted(knight))
-    scheduler.resetActionBar(knight)
-    assert(!scheduler.isActionBarCompleted(knight))
+  test("resetActionBar should set the unit action bar to zero and ignore unregistered units"):
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    sch.resetActionBar(g)
+    assert(!sch.isActionBarCompleted(g))
+    sch.addUnit(k)
+    sch.increaseAllActionBars(90)
+    assert(sch.isActionBarCompleted(k))
+    sch.resetActionBar(k)
+    assert(!sch.isActionBarCompleted(k))
 
-  test("increaseAllActionBars should increase action bar for each unit, isActionBarCompleted should check if unit bar is completed"):
-    scheduler.addUnit(knight)
-    assert(!scheduler.isActionBarCompleted(knight))
-    scheduler.increaseAllActionBars(20)
-    assert(!scheduler.isActionBarCompleted(knight))
-    scheduler.increaseAllActionBars(71)
-    assert(scheduler.isActionBarCompleted(knight))
+  test("increaseAllActionBars and isActionBarCompleted should track progress accurately"):
+    val sch = scheduler.get
+    val k = knight.get
+    assert(!sch.isActionBarCompleted(k))
+    sch.addUnit(k)
+    assert(!sch.isActionBarCompleted(k))
+    sch.increaseAllActionBars(20)
+    assert(!sch.isActionBarCompleted(k))
+    sch.increaseAllActionBars(71)
+    assert(sch.isActionBarCompleted(k))
 
-  test("readyInOrder should return the units sorted by its surplus"):
-    scheduler.addUnit(knight)
-    scheduler.addUnit(globin)
-    scheduler.increaseAllActionBars(100)
-    val sortedList = scheduler.readyInOrder()
-    assertEquals(sortedList(0),globin)
-    assertEquals(sortedList(1),knight)
+  test("readyInOrder should return ready units sorted from highest to lowest surplus"):
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    sch.addUnit(k)
+    sch.addUnit(g)
+    sch.increaseAllActionBars(100)
+    val sortedList = sch.readyInOrder()
+    assertEquals(sortedList.head, g)
+    assertEquals(sortedList(1), k)
 
-  test("getTurn should return the unit first in the list"):
-    assertEquals(scheduler.getTurn(), None)
-    scheduler.addUnit(knight)
-    scheduler.addUnit(globin)
-    scheduler.increaseAllActionBars(100)
-    assertEquals(scheduler.getTurn(),Some(globin))
+  test("getTurn should return the unit with highest surplus"):
+    val sch = scheduler.get
+    val k = knight.get
+    val g = goblin.get
+    assertEquals(sch.getTurn(), None)
+    sch.addUnit(k)
+    sch.addUnit(g)
+    sch.increaseAllActionBars(100)
+    assertEquals(sch.getTurn(), Some(g))

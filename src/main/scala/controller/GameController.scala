@@ -1,86 +1,88 @@
 package cl.uchile.dcc.controller
 
-import cl.uchile.dcc.model.entities.Units
-import cl.uchile.dcc.model.actions.{ActionTrait, Target}
-import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
+import cl.uchile.dcc.model.actions.{Action, Target}
+import cl.uchile.dcc.model.entities.GameUnit
+import cl.uchile.dcc.model.exceptions.{InvalidActionException, InvalidMovementException, InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.turnscheduler.TurnScheduler
 
 /**
- * Controller responsible for managing the flow of the game, including units and turns.
+ * Controller responsible for managing the flow of the game, including units, turns, and actions.
  */
-class GameController {
+class GameController:
   private val turnScheduler = new TurnScheduler()
 
   /**
-   * Adds a new unit to the game and the turn scheduler.
+   * Adds a unit to the game and registers it in the turn scheduler.
    *
-   * @param unit The unit to be added.
+   * @param unit The unit to add.
    */
-  def addUnitToGame(unit: Units): Unit = {
+  def addUnitToGame(unit: GameUnit): Unit =
     turnScheduler.addUnit(unit)
-  }
 
   /**
-   * Retrieves the unit whose turn it is currently.
+   * Removes a unit from the game and the turn scheduler.
    *
-   * @return An Option containing the current unit, or None if no unit is ready.
+   * @param unit The unit to remove.
    */
-  def getCurrentUnit: Option[Units] = {
+  def removeUnitFromGame(unit: GameUnit): Unit =
+    turnScheduler.removeUnit(unit)
+
+  /**
+   * Retrieves the unit whose turn is currently active.
+   *
+   * @return Some(unit) if a unit is ready to act, or None otherwise.
+   */
+  def getCurrentUnit: Option[GameUnit] =
     turnScheduler.getTurn()
-  }
 
   /**
-   * Advances the game state until a unit is ready to take its turn.
+   * Advances action bars until a unit is ready to take its turn.
    *
-   * @return An Option containing the unit whose turn is next.
+   * @return Some(unit) for the next unit to act, or None if no units are registered.
    */
-  def decideNextTurn(): Option[Units] = {
-    while (getCurrentUnit.isEmpty) {
-      turnScheduler.increaseAllActionBars(1.0)
-    }
-    getCurrentUnit
-  }
+  def decideNextTurn(): Option[GameUnit] =
+    if (turnScheduler.calculateMaxActionBar().isEmpty)
+      None
+    else
+      while (getCurrentUnit.isEmpty)
+        turnScheduler.increaseAllActionBars(1.0)
+      getCurrentUnit
 
   /**
    * Gets the list of available actions for a specific unit.
    *
    * @param unit The unit to query.
-   * @return A list of available actions for the unit.
+   * @return The list of available actions for that unit.
    */
-  def getAvailableActions(unit: Units): List[ActionTrait] = {
+  def getAvailableActions(unit: GameUnit): List[Action] =
     unit.availableActions
-  }
 
   /**
    * Executes an action from the current unit against a target.
-   * Catches and handles game rule exceptions.
+   * If the action succeeds, the current unit's action bar is reset to end its turn.
+   * If a game rule exception is thrown, the turn does not change.
    *
    * @param action The action to execute.
    * @param target The target of the action.
    */
-  def executeAction(action: ActionTrait, target: Target): Unit = {
-    val current = getCurrentUnit
-    if (current.isDefined) {
-      val sourceUnit = current.get
-      try {
+  def executeAction(action: Action, target: Target): Unit =
+    getCurrentUnit.foreach { sourceUnit =>
+      try
         sourceUnit.executeAction(action, target)
         turnScheduler.resetActionBar(sourceUnit)
-      }
-      catch {
+      catch
         case e: RequirementNotMetException =>
           println(s"Action failed: ${e.getMessage}")
-        case e: InvalidTargetException =>
+        case e: InvalidMovementException =>
           println(s"Invalid movement: ${e.getMessage}")
         case e: InvalidTargetException =>
           println(s"Invalid target: ${e.getMessage}")
-      }
+        case e: InvalidActionException =>
+          println(s"Invalid action: ${e.getMessage}")
     }
-  }
 
   /**
-   * Resets the game state by setting all units' action bars back to zero.
+   * Resets the game state by setting all registered units' action bars back to zero.
    */
-  def resetGameState(): Unit = {
-    turnScheduler.calculateMaxActionBar().keys.foreach {unit => turnScheduler.resetActionBar(unit)}
-  }
-}
+  def resetGameState(): Unit =
+    turnScheduler.calculateMaxActionBar().keys.foreach(unit => turnScheduler.resetActionBar(unit))

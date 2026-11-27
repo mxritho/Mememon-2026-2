@@ -1,43 +1,48 @@
 package cl.uchile.dcc.model.entities
-import cl.uchile.dcc.model.actions.{ActionTrait, Attack, Meteor, Source, Target, Thunder}
+
+import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move, Purification, Source, Target, Thunder}
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.model.map.Panel
 
-/**
- * Base abstract class for all units, providing common combat mechanics.
- */
-abstract class AbstractUnit(val name: String, protected var _hp: Int, val weight: Int) extends Units with Source with Target:
+/** Base abstract class for all combat units, providing shared combat and movement logic. */
+abstract class AbstractUnit(override val name: String, private var _hp: Int, override val weight: Int) extends GameUnit:
 
-  /** @return The current health points of the unit. */
-  def hp: Int = _hp
+  override val maxHp: Int = math.max(0, _hp)
+  override def hp: Int = _hp
 
-  /** @return The attack damage of the unit. */
+  protected def modifyHp(delta: Int): Unit =
+    _hp = math.max(0, math.min(maxHp, _hp + delta))
+
   def getAttackDamage: Int
 
-  override def receiveDamage(damage: Int): Unit = {
-    val actualDamage = math.max(0, damage - defense)
-    _hp -= actualDamage
-    if (_hp < 0) _hp = 0
-  }
+  override def availableActions: List[Action] = List(new Attack())
 
-  override def executeAction(action: ActionTrait, target: Target): Unit = {
-    if (this.hp <= 0) then
+  override def findAction(actionName: String): Option[Action] =
+    availableActions.find(_.name == actionName)
+
+  override def receiveAction(action: Action, source: Source): Unit =
+    action.doAction(source, this)
+
+  override def receiveDamage(damage: Int): Unit =
+    val actualDamage = math.max(0, damage - defense)
+    modifyHp(-actualDamage)
+
+  override def executeAction(action: Action, target: Target): Unit =
+    if (this.hp <= 0)
       throw new RequirementNotMetException(s"The unit $name is defeated and cannot perform actions")
     action.doAction(this, target)
-  }
 
-  override def receiveAttack(action: Attack, source: Source): Unit = {
-    if (this.hp <= 0) then
+  override def receiveAttack(action: Attack, source: Source): Unit =
+    if (this.hp <= 0)
       throw new InvalidTargetException(s"The unit $name is already defeated and cannot be attacked")
     source.applyAttackTo(this)
-  }
 
   override def applyAttackTo(target: Target): Unit =
     target.receiveDamage(this.getAttackDamage)
 
-  override def checkAttackRequeriments(): Unit = {}
+  override def checkAttackRequirements(): Unit = {}
 
-  override def checkMagicRequeriments(manaCost: Int): Unit =
+  override def checkMagicRequirements(manaCost: Int): Unit =
     throw new RequirementNotMetException(s"$name cannot cast spells")
 
   override def executeMove(targetPanel: Panel, currentPanel: Panel): Unit =
@@ -45,7 +50,26 @@ abstract class AbstractUnit(val name: String, protected var _hp: Int, val weight
     targetPanel.addUnit(this)
 
   override def receiveThunder(action: Thunder, source: Source): Unit =
-    if (this.hp <= 0) throw new InvalidTargetException(s"The unit $name is defeated and cannot receive Thunder")
+    if (this.hp <= 0)
+      throw new InvalidTargetException(s"The unit $name is defeated and cannot receive Thunder")
 
   override def receiveMeteor(action: Meteor, source: Source): Unit =
-    if (this.hp <= 0) throw new InvalidTargetException(s"The unit $name is defeated and cannot receive Meteor")
+    if (this.hp <= 0)
+      throw new InvalidTargetException(s"The unit $name is defeated and cannot receive Meteor")
+
+  override def receiveMove(action: Move, source: Source): Unit =
+    throw new InvalidTargetException(s"Cannot move to unit $name; destination must be a panel")
+
+  override def receiveEquipWeapon(action: EquipWeapon, source: Source): Unit =
+    throw new InvalidTargetException(s"Unit $name cannot be equipped as a weapon")
+
+  override def receiveConsumePotion(action: ConsumePotion, source: Source): Unit =
+    throw new InvalidTargetException(s"Unit $name cannot be consumed as a potion")
+
+  override def receiveHealing(action: Healing, source: Source): Unit =
+    throw new InvalidTargetException(s"The unit $name cannot receive Healing")
+
+  override def receivePurification(action: Purification, source: Source): Unit =
+    throw new InvalidTargetException(s"The unit $name cannot receive Purification")
+
+  override def toString: String = s"$name(HP: $hp/$maxHp)"

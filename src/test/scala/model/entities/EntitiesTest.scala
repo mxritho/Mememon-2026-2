@@ -1,41 +1,53 @@
-package cl.uchile.dcc.model.items
-import cl.uchile.dcc.model.entities.*
-
+package cl.uchile.dcc.model.entities
 
 class EntitiesTest extends munit.FunSuite:
-  test("A Character should initialize correctly with their base attributes"):
+
+  test("Common characters should initialize correctly with their base attributes"):
     val knight = new Knight("Arthur", 100, 15, 50)
+    val archer = new Archer("Robin", 85, 12, 40)
     val thief = new Thief("Theo", 70, 20, 35)
+
     assertEquals(knight.name, "Arthur")
     assertEquals(knight.hp, 100)
+    assertEquals(knight.maxHp, 100)
     assertEquals(knight.defense, 15)
     assertEquals(knight.weight, 50)
-    assertEquals(thief.name, "Theo")
     assertEquals(knight.weaponSlot, None)
-    assertEquals(thief.weaponSlot, None)
+    assert(knight.inventory.isEmpty)
+    assertEquals(archer.name, "Robin")
+    assertEquals(thief.name, "Theo")
+    assertEquals(knight.toString, "Arthur(HP: 100/100)")
 
-  test("A Magic Character should be initializated with their base attributes"):
-    val whitemage = new WhiteMage("Gandalf", 65, 20, 35, 200)
-    val blackmage = new BlackMage("Voldemort", 60, 15, 30, 150)
+  test("Magic characters should initialize correctly with their base attributes and mana"):
+    val whiteMage = new WhiteMage("Gandalf", 65, 20, 35, 200)
+    val blackMage = new BlackMage("Voldemort", 60, 15, 30, 150)
 
-    assertEquals(whitemage.name, "Gandalf")
-    assertEquals(blackmage.name, "Voldemort")
-    assertEquals(whitemage.hp, 65)
-    assertEquals(blackmage.hp, 60)
-    assertEquals(blackmage.manaPoints, 150)
-    assertEquals(whitemage.manaPoints, 200)
+    assertEquals(whiteMage.name, "Gandalf")
+    assertEquals(whiteMage.hp, 65)
+    assertEquals(whiteMage.manaPoints, 200)
+    assertEquals(whiteMage.maxMana, 200)
+    assertEquals(whiteMage.toString, "Gandalf(HP: 65/65, MP: 200/200)")
+    assertEquals(blackMage.name, "Voldemort")
+    assertEquals(blackMage.manaPoints, 150)
 
-  test("A Player should hold a list of units and default to alive"):
+  test("A Player should hold a list of units and report alive or defeated accurately"):
     val knight = new Knight("Artorias", 100, 15, 50)
-    val player = new Player(List(knight))
-    assertEquals(player.units.length, 1)
-    assertEquals(player.isAlive, true)
+    val deadKnight = new Knight("Fallen", 0, 10, 50)
+    val alivePlayer = new Player(List(knight))
+    val defeatedPlayer = new Player(List(deadKnight))
 
-  test("An enemy should initialize correctly with their base attributes"):
-    val mortifagos = Enemy("Mortifagos", 40, 20, 10, 20)
-    assertEquals(mortifagos.name, "Mortifagos")
-    assertEquals(mortifagos.hp, 40)
-    assertEquals(mortifagos.attack, 20)
-    assertEquals(mortifagos.defense, 10)
-    assertEquals(mortifagos.weight, 20)
+    assertEquals(alivePlayer.units.length, 1)
+    assert(alivePlayer.isAlive)
+    assert(!defeatedPlayer.isAlive)
+    assert(alivePlayer.toString.contains("alive: true"))
 
+  test("An Enemy should initialize correctly with its base attributes"):
+    val enemy = new Enemy("Goblin", 40, 20, 10, 20)
+    assertEquals(enemy.name, "Goblin")
+    assertEquals(enemy.hp, 40)
+    assertEquals(enemy.attack, 20)
+    assertEquals(enemy.defense, 10)
+    assertEquals(enemy.weight, 20)
+    assertEquals(enemy.actionBar, 20.0)
+    assert(enemy.findAction("Attack").isDefined)
+    assertEquals(enemy.findAction("Unknown"), None)
