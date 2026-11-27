@@ -3,10 +3,11 @@ package cl.uchile.dcc.model.entities
 import cl.uchile.dcc.model.exceptions.RequirementNotMetException
 
 /** Base abstract class for playable magic characters capable of managing mana and casting spells. */
-abstract class AbstractMagicCharacter(name: String, hp: Int, defense: Int, weight: Int, private var _manaPoints: Int) 
+abstract class AbstractMagicCharacter(name: String, hp: Int, defense: Int, weight: Int, private var _manaPoints: Int)
   extends AbstractCharacter(name, hp, defense, weight) with MagicGameCharacter:
 
   override val maxMana: Int = math.max(0, _manaPoints)
+
   override def manaPoints: Int = _manaPoints
 
   override def checkMagicRequirements(manaCost: Int): Unit =

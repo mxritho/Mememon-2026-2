@@ -47,7 +47,9 @@ class ActionAndPanelTest extends munit.FunSuite:
     origin.addUnit(knight)
     val move = new Move(origin)
 
-    intercept[InvalidMovementException] {knight.executeAction(move, distant)}
+    intercept[InvalidMovementException] {
+      knight.executeAction(move, distant)
+    }
     knight.executeAction(move, adjacent)
     assert(!origin.units.contains(knight))
     assert(adjacent.units.contains(knight))
@@ -55,7 +57,15 @@ class ActionAndPanelTest extends munit.FunSuite:
   test("BoardPanel should reject non-applicable actions with InvalidTargetException"):
     val panel = new BoardPanel(0, 0)
     val knight = new Knight("Arthur", 100, 15, 50)
-    intercept[InvalidTargetException] {panel.receiveDamage(10)}
-    intercept[InvalidTargetException] {panel.receiveAttack(new Attack(), knight)}
-    intercept[InvalidTargetException] {panel.receiveHealing(new Healing(), knight)}
-    intercept[InvalidTargetException] {panel.receivePurification(new Purification(), knight)}
+    intercept[InvalidTargetException] {
+      panel.receiveDamage(10)
+    }
+    intercept[InvalidTargetException] {
+      panel.receiveAttack(new Attack(), knight)
+    }
+    intercept[InvalidTargetException] {
+      panel.receiveHealing(new Healing(), knight)
+    }
+    intercept[InvalidTargetException] {
+      panel.receivePurification(new Purification(), knight)
+    }

@@ -1,6 +1,6 @@
 package cl.uchile.dcc.model.items
 
-import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move, Purification, Source, Thunder}
+import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.exceptions.InvalidTargetException
 
 /** Base abstract class for all items, rejecting invalid actions by default. */

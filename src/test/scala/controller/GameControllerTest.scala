@@ -1,6 +1,6 @@
 package cl.uchile.dcc.controller
 
-import cl.uchile.dcc.model.actions.{AbstractAction, Attack, Move, Source, Target, Thunder}
+import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.entities.{Enemy, Knight}
 import cl.uchile.dcc.model.exceptions.InvalidActionException
 import cl.uchile.dcc.model.map.BoardPanel

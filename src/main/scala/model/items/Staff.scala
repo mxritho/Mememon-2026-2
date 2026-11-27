@@ -13,7 +13,7 @@ import cl.uchile.dcc.model.entities.GameCharacter
  * @param manaPower    The magic attack power of the staff.
  */
 class Staff(name: String, attackPoints: Int, weight: Int, owner: GameCharacter, manaPower: Int)
-    extends AbstractMagicWeapon(name, attackPoints, weight, owner, manaPower):
+  extends AbstractMagicWeapon(name, attackPoints, weight, owner, manaPower):
 
   /**
    * Dispatches weapon equipping back to the source for a staff.

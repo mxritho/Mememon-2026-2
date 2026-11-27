@@ -1,4 +1,5 @@
 package cl.uchile.dcc.model.actions
+
 import cl.uchile.dcc.model.items.Weapon
 
 /**

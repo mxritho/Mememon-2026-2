@@ -1,4 +1,5 @@
 package cl.uchile.dcc.model.items
+
 import cl.uchile.dcc.model.actions.{EquipWeapon, Source}
 import cl.uchile.dcc.model.entities.GameCharacter
 
@@ -12,7 +13,7 @@ import cl.uchile.dcc.model.entities.GameCharacter
  * @param manaPower    The magic attack power of the wand.
  */
 class Wand(name: String, attackPoints: Int, weight: Int, owner: GameCharacter, manaPower: Int)
-    extends AbstractMagicWeapon(name, attackPoints, weight, owner, manaPower):
+  extends AbstractMagicWeapon(name, attackPoints, weight, owner, manaPower):
 
   /**
    * Dispatches weapon equipping back to the source for a wand.

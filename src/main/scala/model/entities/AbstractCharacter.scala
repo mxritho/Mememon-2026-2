@@ -1,18 +1,20 @@
 package cl.uchile.dcc.model.entities
 
-import cl.uchile.dcc.model.actions.{Action, Attack, EquipWeapon, Healing, Purification, Source}
+import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.model.items.{Potion, Weapon}
 
 /** Base abstract class for playable characters with weapon slots and inventories. */
-abstract class AbstractCharacter(name: String, hp: Int, private var _defense: Int, weight: Int) 
+abstract class AbstractCharacter(name: String, hp: Int, private var _defense: Int, weight: Int)
   extends AbstractUnit(name, hp, weight) with GameCharacter:
 
   private var _weaponSlot: Option[Weapon] = None
   private var _inventory: List[Potion] = List()
 
   override def defense: Int = _defense
+
   override def weaponSlot: Option[Weapon] = _weaponSlot
+
   override def inventory: List[Potion] = _inventory
 
   protected def assignWeapon(weapon: Weapon): Unit =

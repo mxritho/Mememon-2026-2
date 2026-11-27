@@ -7,5 +7,7 @@ class BlackMage(name: String, hp: Int, defense: Int, weight: Int, manaPoints: In
   extends AbstractMagicCharacter(name, hp, defense, weight, manaPoints):
 
   override def equipDagger(dagger: Dagger): Unit = assignWeapon(dagger)
+
   override def equipWand(wand: Wand): Unit = assignWeapon(wand)
+
   override def equipStaff(staff: Staff): Unit = assignWeapon(staff)

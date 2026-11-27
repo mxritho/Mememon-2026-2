@@ -11,7 +11,7 @@ import cl.uchile.dcc.model.items.{Dagger, Sword}
  * @param weight  The base weight.
  */
 class Thief(name: String, hp: Int, defense: Int, weight: Int)
-    extends AbstractCharacter(name, hp, defense, weight):
+  extends AbstractCharacter(name, hp, defense, weight):
 
   /** Equips a sword on this thief. */
   override def equipSword(sword: Sword): Unit = assignWeapon(sword)

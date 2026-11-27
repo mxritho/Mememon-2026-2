@@ -1,6 +1,6 @@
 package cl.uchile.dcc.model.map
 
-import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move, Purification, Source, Thunder}
+import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.entities.GameUnit
 import cl.uchile.dcc.model.exceptions.{InvalidMovementException, InvalidTargetException}
 
@@ -15,6 +15,7 @@ class BoardPanel(override val x: Int, override val y: Int) extends Panel:
   private var _adjacentPanels: List[Panel] = List()
 
   override def units: List[GameUnit] = _units
+
   override def adjacentPanels: List[Panel] = _adjacentPanels
 
   override def addUnit(unit: GameUnit): Unit =

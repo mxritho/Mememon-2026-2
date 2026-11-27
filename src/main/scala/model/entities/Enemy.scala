@@ -8,6 +8,7 @@ class Enemy(name: String, hp: Int, val attack: Int, override val defense: Int, w
   extends AbstractUnit(name, hp, weight):
 
   override def actionBar: Double = weight.toDouble
+
   override def getAttackDamage: Int = this.attack
 
   override def receiveHealing(action: Healing, source: Source): Unit =

@@ -2,7 +2,7 @@ package cl.uchile.dcc.model.entities
 
 import cl.uchile.dcc.model.actions.{Attack, EquipWeapon}
 import cl.uchile.dcc.model.exceptions.RequirementNotMetException
-import cl.uchile.dcc.model.items.{Bow, Dagger, Staff, Sword, Wand}
+import cl.uchile.dcc.model.items.*
 
 class EntitiesTest extends munit.FunSuite:
   test("Common characters should initialize correctly with their base attributes"):
@@ -64,11 +64,21 @@ class EntitiesTest extends munit.FunSuite:
     val wand = new Wand("Wand", 5, 3, knight, 20)
     val staff = new Staff("Staff", 8, 6, knight, 30)
 
-    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(sword)), sword)}
-    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(dagger)), dagger)}
-    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(bow)), bow)}
-    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(wand)), wand)}
-    intercept[RequirementNotMetException] {enemy.executeAction(new EquipWeapon(List(staff)), staff)}
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new EquipWeapon(List(sword)), sword)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new EquipWeapon(List(dagger)), dagger)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new EquipWeapon(List(bow)), bow)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new EquipWeapon(List(wand)), wand)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new EquipWeapon(List(staff)), staff)
+    }
 
   test("Physical attacks should apply damage minus defense and require an equipped weapon"):
     val knight = new Knight("Arthur", 100, 15, 50)
@@ -76,7 +86,9 @@ class EntitiesTest extends munit.FunSuite:
     val sword = new Sword("Excalibur", 35, 12, knight)
     val attack = new Attack()
 
-    intercept[RequirementNotMetException] {knight.executeAction(attack, enemy)}
+    intercept[RequirementNotMetException] {
+      knight.executeAction(attack, enemy)
+    }
 
     knight.executeAction(new EquipWeapon(List(sword)), sword)
     assertEquals(knight.actionBar, 56.0)

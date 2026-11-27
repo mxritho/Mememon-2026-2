@@ -1,4 +1,5 @@
 package cl.uchile.dcc.model.exceptions
+
 /**
  * Exception thrown when a required condition to perform an action is not met.
  *

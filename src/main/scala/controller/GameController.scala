@@ -10,7 +10,7 @@ import cl.uchile.dcc.turnscheduler.TurnScheduler
  */
 class GameController:
   private val turnScheduler = new TurnScheduler()
-  
+
   /**
    * Adds a unit to the game and registers it in the turn scheduler.
    *

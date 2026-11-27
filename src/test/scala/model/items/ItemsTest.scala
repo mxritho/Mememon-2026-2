@@ -1,7 +1,7 @@
 package cl.uchile.dcc.model.items
 
 import cl.uchile.dcc.model.actions.{Attack, ConsumePotion, EquipWeapon, Move}
-import cl.uchile.dcc.model.entities.{Archer, BlackMage, Knight, Thief, WhiteMage}
+import cl.uchile.dcc.model.entities.*
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.model.map.BoardPanel
 
@@ -57,8 +57,12 @@ class ItemsTest extends munit.FunSuite:
     k.executeAction(equip, dagger)
     k.executeAction(equip, bow)
     assertEquals(k.weaponSlot, Some(bow))
-    intercept[RequirementNotMetException] {k.executeAction(equip, wand)}
-    intercept[RequirementNotMetException] {k.executeAction(equip, staff)}
+    intercept[RequirementNotMetException] {
+      k.executeAction(equip, wand)
+    }
+    intercept[RequirementNotMetException] {
+      k.executeAction(equip, staff)
+    }
     k.unequipWeapon()
     assertEquals(k.weaponSlot, None)
 
@@ -66,29 +70,47 @@ class ItemsTest extends munit.FunSuite:
     a.executeAction(equip, bow)
     a.executeAction(equip, wand)
     assertEquals(a.weaponSlot, Some(wand))
-    intercept[RequirementNotMetException] {a.executeAction(equip, dagger)}
-    intercept[RequirementNotMetException] {a.executeAction(equip, staff)}
+    intercept[RequirementNotMetException] {
+      a.executeAction(equip, dagger)
+    }
+    intercept[RequirementNotMetException] {
+      a.executeAction(equip, staff)
+    }
 
     t.executeAction(equip, sword)
     t.executeAction(equip, dagger)
     assertEquals(t.weaponSlot, Some(dagger))
-    intercept[RequirementNotMetException] {t.executeAction(equip, bow)}
-    intercept[RequirementNotMetException] {t.executeAction(equip, wand)}
-    intercept[RequirementNotMetException] {t.executeAction(equip, staff)}
+    intercept[RequirementNotMetException] {
+      t.executeAction(equip, bow)
+    }
+    intercept[RequirementNotMetException] {
+      t.executeAction(equip, wand)
+    }
+    intercept[RequirementNotMetException] {
+      t.executeAction(equip, staff)
+    }
 
     bm.executeAction(equip, dagger)
     bm.executeAction(equip, wand)
     bm.executeAction(equip, staff)
     assertEquals(bm.weaponSlot, Some(staff))
-    intercept[RequirementNotMetException] {bm.executeAction(equip, sword)}
-    intercept[RequirementNotMetException] {bm.executeAction(equip, bow)}
+    intercept[RequirementNotMetException] {
+      bm.executeAction(equip, sword)
+    }
+    intercept[RequirementNotMetException] {
+      bm.executeAction(equip, bow)
+    }
 
     wm.executeAction(equip, bow)
     wm.executeAction(equip, wand)
     wm.executeAction(equip, staff)
     assertEquals(wm.weaponSlot, Some(staff))
-    intercept[RequirementNotMetException] {wm.executeAction(equip, sword)}
-    intercept[RequirementNotMetException] {wm.executeAction(equip, dagger)}
+    intercept[RequirementNotMetException] {
+      wm.executeAction(equip, sword)
+    }
+    intercept[RequirementNotMetException] {
+      wm.executeAction(equip, dagger)
+    }
 
   test("Potions should initialize with default and custom names"):
     assertEquals(new Healing().name, "Healing Potion")
@@ -104,8 +126,18 @@ class ItemsTest extends munit.FunSuite:
     val panel = new BoardPanel(0, 0)
     k.executeAction(new EquipWeapon(List(sword)), sword)
 
-    intercept[InvalidTargetException] {k.executeAction(new Attack(), sword)}
-    intercept[InvalidTargetException] {k.executeAction(new Move(panel), sword)}
-    intercept[InvalidTargetException] {k.executeAction(new EquipWeapon(), potion)}
-    intercept[InvalidTargetException] {k.executeAction(new ConsumePotion(List()), sword)}
-    intercept[InvalidTargetException] {sword.receiveDamage(10)}
+    intercept[InvalidTargetException] {
+      k.executeAction(new Attack(), sword)
+    }
+    intercept[InvalidTargetException] {
+      k.executeAction(new Move(panel), sword)
+    }
+    intercept[InvalidTargetException] {
+      k.executeAction(new EquipWeapon(), potion)
+    }
+    intercept[InvalidTargetException] {
+      k.executeAction(new ConsumePotion(List()), sword)
+    }
+    intercept[InvalidTargetException] {
+      sword.receiveDamage(10)
+    }

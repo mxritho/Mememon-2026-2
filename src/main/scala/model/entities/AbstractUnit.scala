@@ -1,15 +1,16 @@
 package cl.uchile.dcc.model.entities
 
-import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move, Purification, Source, Target, Thunder}
+import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move,Purification, Source, Thunder, Target}
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
-import cl.uchile.dcc.model.map.Panel
 import cl.uchile.dcc.model.items.{Bow, Dagger, Staff, Sword, Wand}
+import cl.uchile.dcc.model.map.Panel
 
 
 /** Base abstract class for all combat units, providing shared combat and movement logic. */
 abstract class AbstractUnit(override val name: String, private var _hp: Int, override val weight: Int) extends GameUnit:
-  
+
   override val maxHp: Int = math.max(0, _hp)
+
   override def hp: Int = _hp
 
   protected def modifyHp(delta: Int): Unit =
@@ -88,5 +89,5 @@ abstract class AbstractUnit(override val name: String, private var _hp: Int, ove
 
   override def equipStaff(staff: Staff): Unit =
     throw new RequirementNotMetException(s"$name cannot equip staffs")
-  
+
   override def toString: String = s"$name(HP: $hp/$maxHp)"
