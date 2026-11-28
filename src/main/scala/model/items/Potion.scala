@@ -1,8 +1,6 @@
 package cl.uchile.dcc.model.items
 
 /**
- * Base class for all consumable potions in the game.
- *
- * @param name The name of the potion.
+ * Contract for all consumable potions in the game.
  */
-abstract class Potion(name: String) extends AbstractItem(name)
+trait Potion extends Item

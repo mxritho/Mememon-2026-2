@@ -1,8 +1,8 @@
 package cl.uchile.dcc.model.entities
 
-import cl.uchile.dcc.model.actions.{Action, Attack, ConsumePotion, EquipWeapon, Healing, Meteor, Move,Purification, Source, Thunder, Target}
+import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
-import cl.uchile.dcc.model.items.{Bow, Dagger, Staff, Sword, Wand}
+import cl.uchile.dcc.model.items.*
 import cl.uchile.dcc.model.map.Panel
 
 
@@ -89,5 +89,17 @@ abstract class AbstractUnit(override val name: String, private var _hp: Int, ove
 
   override def equipStaff(staff: Staff): Unit =
     throw new RequirementNotMetException(s"$name cannot equip staffs")
+
+  override def consumeHealingPotion(potion: HealingPotion): Unit =
+    throw new RequirementNotMetException(s"$name cannot consume healing potions")
+
+  override def consumeStrengthPotion(potion: StrengthPotion): Unit =
+    throw new RequirementNotMetException(s"$name cannot consume strength potions")
+
+  override def consumeManaPotion(potion: ManaPotion): Unit =
+    throw new RequirementNotMetException(s"$name cannot consume mana potions")
+
+  override def consumeMagicStrengthPotion(potion: MagicStrengthPotion): Unit =
+    throw new RequirementNotMetException(s"$name cannot consume magic strength potions")
 
   override def toString: String = s"$name(HP: $hp/$maxHp)"

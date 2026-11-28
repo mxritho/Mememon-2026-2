@@ -113,16 +113,72 @@ class ItemsTest extends munit.FunSuite:
     }
 
   test("Potions should initialize with default and custom names"):
-    assertEquals(new Healing().name, "Healing Potion")
-    assertEquals(new Strength().name, "Strength Potion")
-    assertEquals(new Mana().name, "Mana Potion")
-    assertEquals(new MagicStrength().name, "Magic Strength Potion")
-    assertEquals(new Healing("Massive Healing Potion").name, "Massive Healing Potion")
+    assertEquals(new HealingPotion().name, "Healing Potion")
+    assertEquals(new StrengthPotion().name, "Strength Potion")
+    assertEquals(new ManaPotion().name, "Mana Potion")
+    assertEquals(new MagicStrengthPotion().name, "Magic Strength Potion")
+    assertEquals(new HealingPotion("Massive Healing Potion").name, "Massive Healing Potion")
+
+  test("HealingPotion and StrengthPotion should apply their exact effects and be removed from inventory"):
+    val k = knight.get
+    val healingPotion = new HealingPotion()
+    val strengthPotion = new StrengthPotion()
+    val consume = new ConsumePotion(List(healingPotion, strengthPotion))
+
+    intercept[RequirementNotMetException] {
+      k.executeAction(consume, healingPotion)
+    }
+
+    k.receiveDamage(60)
+    assertEquals(k.hp, 60)
+    k.addItem(healingPotion)
+    k.executeAction(consume, healingPotion)
+    assertEquals(k.hp, 80)
+    assert(!k.inventory.contains(healingPotion))
+
+    val extraHeal = new HealingPotion()
+    k.addItem(extraHeal)
+    k.executeAction(consume, extraHeal)
+    assertEquals(k.hp, 100)
+    val overflowHeal = new HealingPotion()
+    k.addItem(overflowHeal)
+    k.executeAction(consume, overflowHeal)
+    assertEquals(k.hp, 100)
+
+    k.addItem(strengthPotion)
+    k.executeAction(consume, strengthPotion)
+    assertEquals(k.defense, 23)
+    assert(!k.inventory.contains(strengthPotion))
+
+  test("ManaPotion and MagicStrengthPotion should work for magic characters and fail for common characters"):
+    val k = knight.get
+    val bm = blackMage.get
+    val manaPotion = new ManaPotion()
+    val magicStrengthPotion = new MagicStrengthPotion()
+    val consume = new ConsumePotion(List(manaPotion, magicStrengthPotion))
+
+    k.addItem(manaPotion)
+    k.addItem(magicStrengthPotion)
+    intercept[RequirementNotMetException] {
+      k.executeAction(consume, manaPotion)
+    }
+    intercept[RequirementNotMetException] {
+      k.executeAction(consume, magicStrengthPotion)
+    }
+
+    bm.addItem(manaPotion)
+    bm.executeAction(consume, manaPotion)
+    assertEquals(bm.manaPoints, 100)
+    assert(!bm.inventory.contains(manaPotion))
+
+    bm.addItem(magicStrengthPotion)
+    bm.executeAction(consume, magicStrengthPotion)
+    assert(!bm.inventory.contains(magicStrengthPotion))
 
   test("Items should reject invalid target actions with InvalidTargetException"):
     val k = knight.get
     val sword = new Sword("Sword", 20, 10, k)
-    val potion = new Healing()
+    val potion = new HealingPotion()
     val panel = new BoardPanel(0, 0)
     k.executeAction(new EquipWeapon(List(sword)), sword)
 
@@ -136,8 +192,9 @@ class ItemsTest extends munit.FunSuite:
       k.executeAction(new EquipWeapon(), potion)
     }
     intercept[InvalidTargetException] {
-      k.executeAction(new ConsumePotion(List()), sword)
+      k.executeAction(new ConsumePotion(), sword)
     }
     intercept[InvalidTargetException] {
       sword.receiveDamage(10)
     }
+

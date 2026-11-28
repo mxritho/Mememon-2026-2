@@ -1,6 +1,6 @@
 package cl.uchile.dcc.model.entities
 
-import cl.uchile.dcc.model.actions.{Attack, EquipWeapon}
+import cl.uchile.dcc.model.actions.{Attack, ConsumePotion, EquipWeapon}
 import cl.uchile.dcc.model.exceptions.RequirementNotMetException
 import cl.uchile.dcc.model.items.*
 
@@ -103,3 +103,28 @@ class EntitiesTest extends munit.FunSuite:
     assertEquals(knight.weaponSlot, None)
     assertEquals(knight.actionBar, 50.0)
     assertEquals(knight.getAttackDamage, 0)
+
+  test("Enemies and defeated characters cannot consume potions"):
+    val enemy = new Enemy("Goblin", 40, 20, 10, 20)
+    val deadKnight = new Knight("Zero", 0, 10, 50)
+    val healingPotion = new HealingPotion()
+    val strengthPotion = new StrengthPotion()
+    val manaPotion = new ManaPotion()
+    val magicStrengthPotion = new MagicStrengthPotion()
+
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new ConsumePotion(List(healingPotion)), healingPotion)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new ConsumePotion(List(strengthPotion)), strengthPotion)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new ConsumePotion(List(manaPotion)), manaPotion)
+    }
+    intercept[RequirementNotMetException] {
+      enemy.executeAction(new ConsumePotion(List(magicStrengthPotion)), magicStrengthPotion)
+    }
+    intercept[RequirementNotMetException] {
+      deadKnight.consumeHealingPotion(healingPotion)
+    }
+

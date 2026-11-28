@@ -30,3 +30,11 @@ trait Source:
   def equipWand(wand: Wand): Unit
 
   def equipStaff(staff: Staff): Unit
+
+  def consumeHealingPotion(potion: HealingPotion): Unit
+
+  def consumeStrengthPotion(potion: StrengthPotion): Unit
+
+  def consumeManaPotion(potion: ManaPotion): Unit
+
+  def consumeMagicStrengthPotion(potion: MagicStrengthPotion): Unit
