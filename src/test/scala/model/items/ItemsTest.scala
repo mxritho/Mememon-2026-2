@@ -55,6 +55,7 @@ class ItemsTest extends munit.FunSuite:
     k.executeAction(equip, sword)
     assertEquals(k.weaponSlot, Some(sword))
     k.executeAction(equip, dagger)
+    assertEquals(k.weaponSlot, Some(dagger))
     k.executeAction(equip, bow)
     assertEquals(k.weaponSlot, Some(bow))
     intercept[RequirementNotMetException] {
@@ -129,7 +130,7 @@ class ItemsTest extends munit.FunSuite:
       k.executeAction(consume, healingPotion)
     }
 
-    k.receiveDamage(60)
+    k.receiveMagicDamage(40)
     assertEquals(k.hp, 60)
     k.addItem(healingPotion)
     k.executeAction(consume, healingPotion)
@@ -156,7 +157,6 @@ class ItemsTest extends munit.FunSuite:
     val manaPotion = new ManaPotion()
     val magicStrengthPotion = new MagicStrengthPotion()
     val consume = new ConsumePotion(List(manaPotion, magicStrengthPotion))
-
     k.addItem(manaPotion)
     k.addItem(magicStrengthPotion)
     intercept[RequirementNotMetException] {
@@ -166,14 +166,21 @@ class ItemsTest extends munit.FunSuite:
       k.executeAction(consume, magicStrengthPotion)
     }
 
+    val staff = new Staff("Staff", 10, 8, bm, 40)
+    bm.executeAction(new EquipWeapon(List(staff)), staff)
+    val panel = new BoardPanel(0, 0)
+    bm.executeAction(new cl.uchile.dcc.model.actions.Meteor(), panel)
+    assertEquals(bm.manaPoints, 50)
+
     bm.addItem(manaPotion)
     bm.executeAction(consume, manaPotion)
-    assertEquals(bm.manaPoints, 100)
+    assertEquals(bm.manaPoints, 80)
     assert(!bm.inventory.contains(manaPotion))
 
-    bm.addItem(magicStrengthPotion)
-    bm.executeAction(consume, magicStrengthPotion)
-    assert(!bm.inventory.contains(magicStrengthPotion))
+    val extraMana = new ManaPotion()
+    bm.addItem(extraMana)
+    bm.executeAction(consume, extraMana)
+    assertEquals(bm.manaPoints, 100)
 
   test("Items should reject invalid target actions with InvalidTargetException"):
     val k = knight.get
@@ -197,4 +204,21 @@ class ItemsTest extends munit.FunSuite:
     intercept[InvalidTargetException] {
       sword.receiveDamage(10)
     }
-
+    intercept[InvalidTargetException] {
+      sword.receiveMagicDamage(10)
+    }
+    intercept[InvalidTargetException] {
+      sword.receiveThunder(10)
+    }
+    intercept[InvalidTargetException] {
+      sword.receiveMeteor(10)
+    }
+    intercept[InvalidTargetException] {
+      sword.receiveHealing(10)
+    }
+    intercept[InvalidTargetException] {
+      sword.receivePurification(10)
+    }
+    intercept[InvalidTargetException] {
+      sword.receiveAction(new Attack(), k)
+    }

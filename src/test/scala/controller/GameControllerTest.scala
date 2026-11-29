@@ -63,10 +63,14 @@ class GameControllerTest extends munit.FunSuite:
 
     ctrl.addUnitToGame(k)
     ctrl.addUnitToGame(g)
+
+    ctrl.executeAction(attack.get, k)
+    assertEquals(k.hp, 100)
+
     ctrl.decideNextTurn()
     assertEquals(ctrl.getCurrentUnit, Some(g))
 
-    ctrl.executeAction(new Thunder(), k)
+    ctrl.executeAction(new HealingSpell(), k)
     assertEquals(ctrl.getCurrentUnit, Some(g))
 
     ctrl.executeAction(new Move(origin), distant)

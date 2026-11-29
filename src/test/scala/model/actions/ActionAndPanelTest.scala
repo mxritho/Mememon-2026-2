@@ -2,17 +2,20 @@ package cl.uchile.dcc.model.actions
 
 import cl.uchile.dcc.model.entities.Knight
 import cl.uchile.dcc.model.exceptions.{InvalidMovementException, InvalidTargetException}
+import cl.uchile.dcc.model.items.{HealingPotion, Sword}
 import cl.uchile.dcc.model.map.BoardPanel
 
 class ActionAndPanelTest extends munit.FunSuite:
+
   test("Actions should have correct names and string representations"):
     val origin = new BoardPanel(0, 0)
     assertEquals(new Attack().name, "Attack")
     assertEquals(new Move(origin).name, "Move")
-    assertEquals(new ConsumePotion(List()).name, "Consume Potion")
+    assertEquals(new EquipWeapon().name, "Equip Weapon")
+    assertEquals(new ConsumePotion().name, "Consume Potion")
     assertEquals(new Thunder().name, "Thunder")
     assertEquals(new Meteor().name, "Meteor")
-    assertEquals(new Healing().name, "Healing")
+    assertEquals(new HealingSpell().name, "Healing")
     assertEquals(new Purification().name, "Purification")
     assertEquals(new Attack().toString, "Attack")
 
@@ -50,6 +53,7 @@ class ActionAndPanelTest extends munit.FunSuite:
     intercept[InvalidMovementException] {
       knight.executeAction(move, distant)
     }
+
     knight.executeAction(move, adjacent)
     assert(!origin.units.contains(knight))
     assert(adjacent.units.contains(knight))
@@ -57,15 +61,30 @@ class ActionAndPanelTest extends munit.FunSuite:
   test("BoardPanel should reject non-applicable actions with InvalidTargetException"):
     val panel = new BoardPanel(0, 0)
     val knight = new Knight("Arthur", 100, 15, 50)
+    val sword = new Sword("Excalibur", 30, 10, knight)
+    knight.executeAction(new EquipWeapon(List(sword)), sword)
+
+    intercept[InvalidTargetException] {
+      panel.receiveAction(new Attack(), knight)
+    }
+    intercept[InvalidTargetException] {
+      knight.executeAction(new EquipWeapon(), panel)
+    }
+    intercept[InvalidTargetException] {
+      knight.executeAction(new ConsumePotion(List(new HealingPotion())), panel)
+    }
     intercept[InvalidTargetException] {
       panel.receiveDamage(10)
     }
     intercept[InvalidTargetException] {
-      panel.receiveAttack(new Attack(), knight)
+      panel.receiveMagicDamage(10)
     }
     intercept[InvalidTargetException] {
-      panel.receiveHealing(new Healing(), knight)
+      panel.receiveThunder(10)
     }
     intercept[InvalidTargetException] {
-      panel.receivePurification(new Purification(), knight)
+      panel.receiveHealing(10)
+    }
+    intercept[InvalidTargetException] {
+      panel.receivePurification(10)
     }

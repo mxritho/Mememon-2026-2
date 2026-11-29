@@ -2,9 +2,9 @@ package cl.uchile.dcc.model.ep4
 
 import cl.uchile.dcc.controller.GameController
 import cl.uchile.dcc.model.actions.*
-import cl.uchile.dcc.model.entities.{Enemy, Knight, Thief}
+import cl.uchile.dcc.model.entities.*
 import cl.uchile.dcc.model.exceptions.{InvalidMovementException, InvalidTargetException, RequirementNotMetException}
-import cl.uchile.dcc.model.items.{Bow, Dagger}
+import cl.uchile.dcc.model.items.{Bow, Dagger, Staff, Wand}
 import cl.uchile.dcc.model.map.BoardPanel
 
 class RestrictionsTest extends munit.FunSuite:
@@ -12,6 +12,8 @@ class RestrictionsTest extends munit.FunSuite:
   private var deadKnight: Option[Knight] = None
   private var thief: Option[Thief] = None
   private var enemy: Option[Enemy] = None
+  private var blackMage: Option[BlackMage] = None
+  private var whiteMage: Option[WhiteMage] = None
   private var originPanel: Option[BoardPanel] = None
   private var adjacentPanel: Option[BoardPanel] = None
   private var distantPanel: Option[BoardPanel] = None
@@ -22,11 +24,19 @@ class RestrictionsTest extends munit.FunSuite:
     val dk = new Knight("Dead Galahad", 0, 37, 69)
     val t = new Thief("Jesse James", 93, 28, 57)
     val e = new Enemy("Goblin", 86, 17, 13, 24)
+    val bm = new BlackMage("Vivian", 109, 23, 38, 60)
+    val wm = new WhiteMage("Merlin", 100, 20, 40, 60)
+    val wand = new Wand("Wand", 5, 3, wm, 20)
+    val staff = new Staff("Staff", 8, 5, bm, 30)
+    wm.executeAction(new EquipWeapon(List(wand)), wand)
+    bm.executeAction(new EquipWeapon(List(staff)), staff)
+
     val p0 = new BoardPanel(2, 3)
     val p1 = new BoardPanel(2, 4)
     val p2 = new BoardPanel(7, 9)
     p0.addAdjacentPanel(p1)
     p0.addUnit(k)
+
     val ctrl = new GameController()
     ctrl.addUnitToGame(k)
 
@@ -34,6 +44,8 @@ class RestrictionsTest extends munit.FunSuite:
     deadKnight = Some(dk)
     thief = Some(t)
     enemy = Some(e)
+    blackMage = Some(bm)
+    whiteMage = Some(wm)
     originPanel = Some(p0)
     adjacentPanel = Some(p1)
     distantPanel = Some(p2)
@@ -50,46 +62,49 @@ class RestrictionsTest extends munit.FunSuite:
     assert(adjacentPanel.get.units.contains(k))
 
   test("Invalid targets should not receive Healing or Purification"):
+    val wm = whiteMage.get
     intercept[InvalidTargetException] {
-      knight.get.receivePurification(new Purification(), enemy.get)
+      wm.executeAction(new Purification(), knight.get)
     }
     intercept[InvalidTargetException] {
-      enemy.get.receiveHealing(new Healing(), knight.get)
+      wm.executeAction(new HealingSpell(), enemy.get)
     }
     intercept[InvalidTargetException] {
-      originPanel.get.receiveHealing(new Healing(), knight.get)
+      wm.executeAction(new HealingSpell(), originPanel.get)
     }
     intercept[InvalidTargetException] {
-      originPanel.get.receivePurification(new Purification(), knight.get)
+      wm.executeAction(new Purification(), originPanel.get)
     }
 
-    test("Characters can only equip allowed weapons"):
-      val t = thief.get
-      val bow = new Bow("Longbow", 23, 14, t)
-      val dagger = new Dagger("Bloody Dagger", 17, 9, t)
-      val equipAction = new EquipWeapon(List(bow, dagger))
+  test("Characters can only equip allowed weapons"):
+    val t = thief.get
+    val bow = new Bow("Longbow", 23, 14, t)
+    val dagger = new Dagger("Bloody Dagger", 17, 9, t)
+    val equipAction = new EquipWeapon(List(bow, dagger))
 
-      intercept[RequirementNotMetException] {
-        t.executeAction(equipAction, bow)
-      }
-      t.executeAction(equipAction, dagger)
-      assertEquals(t.weaponSlot, Some(dagger))
-
+    intercept[RequirementNotMetException] {
+      t.executeAction(equipAction, bow)
+    }
+    t.executeAction(equipAction, dagger)
+    assertEquals(t.weaponSlot, Some(dagger))
 
   test("A defeated unit cannot receive spells"):
     val deadEnemy = new Enemy("Dead Goblin", 0, 16, 12, 19)
+    val wm = whiteMage.get
+    val bm = blackMage.get
+
     intercept[InvalidTargetException] {
-      deadKnight.get.receiveHealing(new Healing(), knight.get)
+      wm.executeAction(new HealingSpell(), deadKnight.get)
     }
     intercept[InvalidTargetException] {
-      deadKnight.get.receiveThunder(new Thunder(), deadEnemy)
+      bm.executeAction(new Thunder(), deadKnight.get)
     }
     intercept[InvalidTargetException] {
-      deadEnemy.receivePurification(new Purification(), knight.get)
+      wm.executeAction(new Purification(), deadEnemy)
     }
 
   test("Executing an invalid action in GameController should be caught without crashing"):
     val ctrl = controller.get
     ctrl.decideNextTurn()
-    ctrl.executeAction(new Healing(), enemy.get)
+    ctrl.executeAction(new HealingSpell(), enemy.get)
     assert(ctrl.getCurrentUnit.isDefined)
