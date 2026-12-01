@@ -4,6 +4,7 @@ import cl.uchile.dcc.model.actions.*
 import cl.uchile.dcc.model.exceptions.{InvalidTargetException, RequirementNotMetException}
 import cl.uchile.dcc.model.items.*
 import cl.uchile.dcc.model.map.Panel
+import cl.uchile.dcc.model.observer.BaseSubject
 
 /**
  * Base abstract class for all combat units, providing shared combat, movement, and validation logic.
@@ -12,7 +13,8 @@ import cl.uchile.dcc.model.map.Panel
  * @param _hp    The initial health points of the unit.
  * @param weight The base weight of the unit.
  */
-abstract class AbstractUnit(override val name: String, private var _hp: Int, override val weight: Int) extends GameUnit:
+abstract class AbstractUnit(override val name: String, private var _hp: Int, override val weight: Int)
+  extends BaseSubject[GameUnit] with GameUnit:
 
   /** The maximum health points of this unit. */
   override val maxHp: Int = math.max(0, _hp)
@@ -26,7 +28,10 @@ abstract class AbstractUnit(override val name: String, private var _hp: Int, ove
    * @param delta The amount to add (positive) or subtract (negative) from current HP.
    */
   protected def modifyHp(delta: Int): Unit =
+    val wasAlive = _hp > 0
     _hp = math.max(0, math.min(maxHp, _hp + delta))
+    if (wasAlive && _hp == 0)
+      notifyObservers(this)
 
   /** @return The physical attack damage of this unit. */
   def getAttackDamage: Int

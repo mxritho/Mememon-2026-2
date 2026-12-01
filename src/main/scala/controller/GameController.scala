@@ -1,15 +1,30 @@
 package cl.uchile.dcc.controller
 
+import cl.uchile.dcc.controller.state.{GameOverState, GameState, PlayingState}
 import cl.uchile.dcc.model.actions.{Action, Target}
-import cl.uchile.dcc.model.entities.GameUnit
-import cl.uchile.dcc.model.exceptions.{InvalidActionException, InvalidMovementException, InvalidTargetException, RequirementNotMetException}
+import cl.uchile.dcc.model.entities.{GameUnit, Player}
+import cl.uchile.dcc.model.observer.{Observer, Subject}
 import cl.uchile.dcc.turnscheduler.TurnScheduler
 
 /**
- * Controller responsible for managing the flow of the game, including units, turns, and actions.
+ * Controller responsible for managing the flow of the game, including units and turns.
  */
-class GameController:
+class GameController extends Observer[Player]:
   private val turnScheduler = new TurnScheduler()
+  private var state: GameState = new PlayingState()
+  private var _players: List[Player] = List()
+
+  def players: List[Player] = _players
+
+  def isGameOver: Boolean = state.isGameOver
+
+  def statusMessage: String = state.statusMessage
+
+  def registerPlayer(player: Player): Unit =
+    if (!_players.contains(player))
+      _players = _players :+ player
+      player.attach(this)
+      player.units.foreach(addUnitToGame)
 
   /**
    * Adds a unit to the game and registers it in the turn scheduler.
@@ -41,7 +56,11 @@ class GameController:
    * @return Some(unit) for the next unit to act, or None if no units are registered.
    */
   def decideNextTurn(): Option[GameUnit] =
-    if (turnScheduler.calculateMaxActionBar().isEmpty) None
+    state.decideNextTurn(this)
+
+  private[controller] def advanceToNextTurn(): Option[GameUnit] =
+    if (turnScheduler.calculateMaxActionBar().isEmpty)
+      None
     else
       while (getCurrentUnit.isEmpty)
         turnScheduler.increaseAllActionBars(1.0)
@@ -58,30 +77,27 @@ class GameController:
 
   /**
    * Executes an action from the current unit against a target.
-   * If the action succeeds, the current unit's action bar is reset to end its turn.
-   * If a game rule exception is thrown, the turn does not change.
    *
    * @param action The action to execute.
    * @param target The target of the action.
+   * @return A message describing the result of the action.
    */
-  def executeAction(action: Action, target: Target): Unit =
-    getCurrentUnit.foreach { sourceUnit =>
-      try
-        sourceUnit.executeAction(action, target)
-        turnScheduler.resetActionBar(sourceUnit)
-      catch
-        case e: RequirementNotMetException =>
-          println(s"Action failed: ${e.getMessage}")
-        case e: InvalidMovementException =>
-          println(s"Invalid movement: ${e.getMessage}")
-        case e: InvalidTargetException =>
-          println(s"Invalid target: ${e.getMessage}")
-        case e: InvalidActionException =>
-          println(s"Invalid action: ${e.getMessage}")
-    }
+  def executeAction(action: Action, target: Target): String =
+    state.executeAction(this, action, target)
+
+  private[controller] def completeTurnFor(sourceUnit: GameUnit): Unit =
+    turnScheduler.resetActionBar(sourceUnit)
+    turnScheduler.calculateMaxActionBar().keys.filter(_.hp <= 0).foreach(removeUnitFromGame)
+
+  private[controller] def resolvePostActionMessage(actionMessage: String): String =
+    state.onActionCompleted(actionMessage)
+
+  override def update(subject: Subject[Player], defeatedTeam: Player): Unit =
+    state = new GameOverState(defeatedTeam)
 
   /**
    * Resets the game state by setting all registered units' action bars back to zero.
    */
   def resetGameState(): Unit =
     turnScheduler.calculateMaxActionBar().keys.foreach(unit => turnScheduler.resetActionBar(unit))
+    state = new PlayingState()

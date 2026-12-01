@@ -1,11 +1,12 @@
 package cl.uchile.dcc.model.entities
 
 import cl.uchile.dcc.model.actions.{Source, Target}
+import cl.uchile.dcc.model.observer.Subject
 
 /**
  * Base contract for all combat units (characters and enemies) in the game.
  */
-trait GameUnit extends Target with Source:
+trait GameUnit extends Target with Source with Subject[GameUnit]:
   /** The base weight of the unit, used to calculate turn speed. */
   val weight: Int
 
