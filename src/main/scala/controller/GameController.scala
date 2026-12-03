@@ -3,8 +3,13 @@ package cl.uchile.dcc.controller
 import cl.uchile.dcc.controller.state.{GameOverState, GameState, PlayingState}
 import cl.uchile.dcc.model.actions.{Action, Target}
 import cl.uchile.dcc.model.entities.{GameUnit, Player}
+import cl.uchile.dcc.model.exceptions.InvalidActionException
+import cl.uchile.dcc.model.factories.entities.*
+import cl.uchile.dcc.model.map.{BoardPanel, Panel}
 import cl.uchile.dcc.model.observer.{Observer, Subject}
 import cl.uchile.dcc.turnscheduler.TurnScheduler
+
+import scala.util.Random
 
 /**
  * Controller responsible for managing the flow of the game, including units and turns.
@@ -13,8 +18,11 @@ class GameController extends Observer[Player]:
   private val turnScheduler = new TurnScheduler()
   private var state: GameState = new PlayingState()
   private var _players: List[Player] = List()
+  private var _board: List[Panel] = List()
 
   def players: List[Player] = _players
+
+  def board: List[Panel] = _board
 
   def isGameOver: Boolean = state.isGameOver
 
@@ -94,6 +102,59 @@ class GameController extends Observer[Player]:
 
   override def update(subject: Subject[Player], defeatedTeam: Player): Unit =
     state = new GameOverState(defeatedTeam)
+
+  def initializeGame(teamSize: Int = 3, gridWidth: Int = 3, gridHeight: Int = 3, random: Random = new Random()): Unit =
+    val teamOneFactories: List[UnitFactory] = List(
+      new KnightFactory(random),
+      new ArcherFactory(random),
+      new ThiefFactory(random),
+      new BlackMageFactory(random),
+      new WhiteMageFactory(random))
+    val teamTwoFactories: List[UnitFactory] = List(new EnemyFactory(random))
+    initializeGameWithFactories(teamOneFactories, teamTwoFactories, teamSize, gridWidth, gridHeight, random)
+
+  def initializeGameWithFactories(teamOneFactories: List[UnitFactory], teamTwoFactories: List[UnitFactory], teamSize: Int = 3, gridWidth: Int = 3,
+                                  gridHeight: Int = 3, random: Random = new Random()): Unit =
+    if (teamOneFactories.isEmpty || teamTwoFactories.isEmpty || teamSize <= 0 || gridWidth <= 0 || gridHeight <= 0)
+      throw new InvalidActionException("Game initialization requires positive dimensions, team size, and non-empty factories")
+
+    clearCurrentGame()
+    _board = createBoard(gridWidth, gridHeight)
+
+    val teamOneUnits = List.fill(teamSize) {
+      val factory = teamOneFactories(random.nextInt(teamOneFactories.length))
+      factory.make()
+    }
+    val teamTwoUnits = List.fill(teamSize) {
+      val factory = teamTwoFactories(random.nextInt(teamTwoFactories.length))
+      factory.make()
+    }
+
+    teamOneUnits.foreach(unit => _board(random.nextInt(_board.length)).addUnit(unit))
+    teamTwoUnits.foreach(unit => _board(random.nextInt(_board.length)).addUnit(unit))
+
+    registerPlayer(new Player(teamOneUnits, "Player 1"))
+    registerPlayer(new Player(teamTwoUnits, "Player 2"))
+
+  private def createBoard(width: Int, height: Int): List[Panel] =
+    val panelMap: Map[(Int, Int), Panel] =
+      (for x <- 0 until width
+           y <- 0 until height
+      yield (x, y) -> (new BoardPanel(x, y): Panel)).toMap
+
+    for
+      ((x, y), panel) <- panelMap
+      (nx, ny) <- List((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+      neighbor <- panelMap.get((nx, ny))
+    do panel.addAdjacentPanel(neighbor)
+    panelMap.values.toList
+
+  private def clearCurrentGame(): Unit =
+    _players.foreach(_.detach(this))
+    _players = List()
+    _board = List()
+    turnScheduler.calculateMaxActionBar().keys.foreach(removeUnitFromGame)
+    state = new PlayingState()
 
   /**
    * Resets the game state by setting all registered units' action bars back to zero.
