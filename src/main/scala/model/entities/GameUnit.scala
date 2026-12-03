@@ -5,6 +5,7 @@ import cl.uchile.dcc.model.observer.Subject
 
 /**
  * Base contract for all combat units (characters and enemies) in the game.
+ * Extends [[Subject]] so interested observers (such as teams) are notified upon unit defeat.
  */
 trait GameUnit extends Target with Source with Subject[GameUnit]:
   /** The base weight of the unit, used to calculate turn speed. */

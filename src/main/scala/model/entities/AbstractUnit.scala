@@ -7,7 +7,8 @@ import cl.uchile.dcc.model.map.Panel
 import cl.uchile.dcc.model.observer.BaseSubject
 
 /**
- * Base abstract class for all combat units, providing shared combat, movement, and validation logic.
+ * Base abstract class for all combat units, providing shared combat, movement,
+ * defeat notification, and validation logic.
  *
  * @param name   The name of the unit.
  * @param _hp    The initial health points of the unit.

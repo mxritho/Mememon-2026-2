@@ -11,7 +11,7 @@ import cl.uchile.dcc.model.exceptions.RequirementNotMetException
  * @param weight       The weight of the weapon, affecting turn speed.
  * @param owner        The character who owns this weapon.
  */
-abstract class AbstractWeapon(name: String, override val attackPoints: Int, override val weight: Int, val owner: GameCharacter)
+abstract class AbstractWeapon(name: String, override val attackPoints: Int, override val weight: Int, override val owner: GameCharacter)
   extends AbstractItem(name) with Weapon:
 
   /**

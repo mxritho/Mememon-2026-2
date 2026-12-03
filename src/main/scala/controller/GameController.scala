@@ -12,7 +12,8 @@ import cl.uchile.dcc.turnscheduler.TurnScheduler
 import scala.util.Random
 
 /**
- * Controller responsible for managing the flow of the game, including units and turns.
+ * Controller responsible for managing the flow of the game, including teams, board setup,
+ * turns, actions, random match initialization via factories, and game-over notifications.
  */
 class GameController extends Observer[Player]:
   private val turnScheduler = new TurnScheduler()
@@ -20,14 +21,24 @@ class GameController extends Observer[Player]:
   private var _players: List[Player] = List()
   private var _board: List[Panel] = List()
 
+  /** @return The list of players registered in the current game. */
   def players: List[Player] = _players
 
+  /** @return The list of panels composing the game board. */
   def board: List[Panel] = _board
 
+  /** @return True if the match has ended due to a team defeat, false otherwise. */
   def isGameOver: Boolean = state.isGameOver
 
+  /** @return A human-readable description of the current game status. */
   def statusMessage: String = state.statusMessage
 
+  /**
+   * Registers a player team in the game, subscribes this controller as an observer of team defeat,
+   * and registers all units of the team in the turn scheduler.
+   *
+   * @param player The player team to register.
+   */
   def registerPlayer(player: Player): Unit =
     if (!_players.contains(player))
       _players = _players :+ player
@@ -59,13 +70,18 @@ class GameController extends Observer[Player]:
     turnScheduler.getTurn()
 
   /**
-   * Advances action bars until a unit is ready to take its turn.
+   * Advances action bars until a unit is ready to take its turn, respecting the current game state.
    *
-   * @return Some(unit) for the next unit to act, or None if no units are registered.
+   * @return Some(unit) for the next unit to act, or None if the game is over or no units are registered.
    */
   def decideNextTurn(): Option[GameUnit] =
     state.decideNextTurn(this)
 
+  /**
+   * Internal turn advancement delegated by [[PlayingState]].
+   *
+   * @return Some(unit) for the next unit to act, or None if no units are registered.
+   */
   private[controller] def advanceToNextTurn(): Option[GameUnit] =
     if (turnScheduler.calculateMaxActionBar().isEmpty)
       None
@@ -84,25 +100,53 @@ class GameController extends Observer[Player]:
     unit.availableActions
 
   /**
-   * Executes an action from the current unit against a target.
+   * Executes an action from the current unit against a target according to the current game state.
+   * If a team is defeated during execution, the game-over message is delivered instead of the action message.
    *
    * @param action The action to execute.
    * @param target The target of the action.
-   * @return A message describing the result of the action.
+   * @return A message describing either the executed action, an error, or game termination.
    */
   def executeAction(action: Action, target: Target): String =
     state.executeAction(this, action, target)
 
+  /**
+   * Ends the active unit's turn by resetting its action bar and removing defeated units from combat.
+   *
+   * @param sourceUnit The unit that just completed its action.
+   */
   private[controller] def completeTurnFor(sourceUnit: GameUnit): Unit =
     turnScheduler.resetActionBar(sourceUnit)
     turnScheduler.calculateMaxActionBar().keys.filter(_.hp <= 0).foreach(removeUnitFromGame)
 
+  /**
+   * Resolves the post-action message through the current game state.
+   *
+   * @param actionMessage The default message for the executed action.
+   * @return The final message to deliver (action message or game-over message).
+   */
   private[controller] def resolvePostActionMessage(actionMessage: String): String =
     state.onActionCompleted(actionMessage)
 
+  /**
+   * Receives immediate notification when a registered player team is completely defeated
+   * and transitions the controller into [[GameOverState]].
+   *
+   * @param subject      The defeated player subject.
+   * @param defeatedTeam The defeated [[Player]] team.
+   */
   override def update(subject: Subject[Player], defeatedTeam: Player): Unit =
     state = new GameOverState(defeatedTeam)
 
+  /**
+   * Initializes a new randomized match using default character factories for Player 1
+   * and an enemy factory for Player 2.
+   *
+   * @param teamSize   Number of units generated per team.
+   * @param gridWidth  Width of the board grid in panels.
+   * @param gridHeight Height of the board grid in panels.
+   * @param random     Random number generator used for unit, resource, and placement selection.
+   */
   def initializeGame(teamSize: Int = 3, gridWidth: Int = 3, gridHeight: Int = 3, random: Random = new Random()): Unit =
     val teamOneFactories: List[UnitFactory] = List(
       new KnightFactory(random),
@@ -113,6 +157,18 @@ class GameController extends Observer[Player]:
     val teamTwoFactories: List[UnitFactory] = List(new EnemyFactory(random))
     initializeGameWithFactories(teamOneFactories, teamTwoFactories, teamSize, gridWidth, gridHeight, random)
 
+  /**
+   * Initializes a new randomized match using the provided unit factories for each team,
+   * creating the board grid, generating randomized units with their resources, placing them
+   * on panels, and registering both teams in the controller and turn scheduler.
+   *
+   * @param teamOneFactories Factories used to generate Player 1's units.
+   * @param teamTwoFactories Factories used to generate Player 2's units.
+   * @param teamSize         Number of units generated per team.
+   * @param gridWidth        Width of the board grid in panels.
+   * @param gridHeight       Height of the board grid in panels.
+   * @param random           Random number generator used for factory and placement selection.
+   */
   def initializeGameWithFactories(teamOneFactories: List[UnitFactory], teamTwoFactories: List[UnitFactory], teamSize: Int = 3, gridWidth: Int = 3,
                                   gridHeight: Int = 3, random: Random = new Random()): Unit =
     if (teamOneFactories.isEmpty || teamTwoFactories.isEmpty || teamSize <= 0 || gridWidth <= 0 || gridHeight <= 0)
@@ -136,6 +192,13 @@ class GameController extends Observer[Player]:
     registerPlayer(new Player(teamOneUnits, "Player 1"))
     registerPlayer(new Player(teamTwoUnits, "Player 2"))
 
+  /**
+   * Builds a rectangular grid of [[BoardPanel]]s and links orthogonally adjacent neighbors.
+   *
+   * @param width  Number of columns.
+   * @param height Number of rows.
+   * @return The flat list of linked [[Panel]] instances.
+   */
   private def createBoard(width: Int, height: Int): List[Panel] =
     val panelMap: Map[(Int, Int), Panel] =
       (for x <- 0 until width
@@ -149,6 +212,9 @@ class GameController extends Observer[Player]:
     do panel.addAdjacentPanel(neighbor)
     panelMap.values.toList
 
+  /**
+   * Clears previous players, board panels, turn scheduler entries, and resets state to active play.
+   */
   private def clearCurrentGame(): Unit =
     _players.foreach(_.detach(this))
     _players = List()
@@ -157,7 +223,8 @@ class GameController extends Observer[Player]:
     state = new PlayingState()
 
   /**
-   * Resets the game state by setting all registered units' action bars back to zero.
+   * Resets the game state by setting all registered units' action bars back to zero
+   * and restoring the active playing state.
    */
   def resetGameState(): Unit =
     turnScheduler.calculateMaxActionBar().keys.foreach(unit => turnScheduler.resetActionBar(unit))

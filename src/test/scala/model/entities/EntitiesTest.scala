@@ -129,7 +129,7 @@ class EntitiesTest extends munit.FunSuite:
 
     enemy.executeAction(attack, knight)
     assertEquals(knight.hp, 90)
-    
+
     knight.receiveDamage(5)
     assertEquals(knight.hp, 90)
 
